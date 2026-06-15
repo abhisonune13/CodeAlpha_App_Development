@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Tracker Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 600px) {
+            .dashboard { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        h3 { margin-bottom: 15px; color: #4A90E2; }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+        .btn:hover { background: #218838; }
+        .log-list {
+            list-style: none;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .log-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+        .summary-val {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h2>Fitness Tracker Panel</h2>
+        </header>
+
+        <div class="dashboard">
+            <div class="card">
+                <h3>Log Activity</h3>
+                <form id="activityForm">
+                    <div class="form-group">
+                        <label for="type">Activity Type</label>
+                        <select id="type">
+                            <option value="Gym Workout">Gym Workout</option>
+                            <option value="Running">Running</option>
+                            <option value="Walking">Walking</option>
+                            <option value="Cycling">Cycling</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="duration">Duration (Minutes)</label>
+                        <input type="number" id="duration" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="calories">Calories Burned</label>
+                        <input type="number" id="calories" required min="1">
+                    </div>
+                    <button type="submit" class="btn">Add Workout</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Weekly Progress</h3>
+                <div style="margin-bottom: 15px;">
+                    <p>Total Workouts</p>
+                    <div class="summary-val" id="totalWorkouts">0</div>
+                </div>
+                <div>
+                    <p>Total Calories Burned</p>
+                    <div class="summary-val" id="totalCalories" style="color: #dc3545;">0 kcal</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Activity History Log</h3>
+            <ul class="log-list" id="logList">
+                </ul>
+        </div>
+    </div>
+
+    <script>
+        // Load data from Local Storage or default to empty array
+        let workouts = JSON.parse(localStorage.getItem('workouts')) || [];
+
+        const activityForm = document.getElementById('activityForm');
+        
+        activityForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const type = document.getElementById('type').value;
+            const duration = document.getElementById('duration').value;
+            const calories = document.getElementById('calories').value;
+
+            const workout = {
+                type,
+                duration: parseInt(duration),
+                calories: parseInt(calories),
+                date: new Date().toLocaleDateString()
+            };
+
+            workouts.push(workout);
+            localStorage.setItem('workouts', JSON.stringify(workouts));
+            
+            activityForm.reset();
+            updateUI();
+        });
+
+        function updateUI() {
+            const logList = document.getElementById('logList');
+            const totalWorkoutsElem = document.getElementById('totalWorkouts');
+            const totalCaloriesElem = document.getElementById('totalCalories');
+
+            logList.innerHTML = '';
+            let totalCalories = 0;
+
+            // Render logs backwards to display latest first
+            workouts.slice().reverse().forEach(w => {
+                totalCalories += w.calories;
+                const li = document.createElement('li');
+                li.className = 'log-item';
+                li.innerHTML = `<span><strong>${w.type}</strong> - ${w.duration} mins (${w.date})</span> <span>${w.calories} kcal</span>`;
+                logList.appendChild(li);
+            });
+
+            totalWorkoutsElem.innerText = workouts.length;
+            totalCaloriesElem.innerText = `${totalCalories} kcal`;
+        }
+
+        // Initialize display on load
+        updateUI();
+    </script>
+</body>
+</html>
